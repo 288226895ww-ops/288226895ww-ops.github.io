@@ -212,6 +212,70 @@ function grammarCheck(i){
 </script><style>
 .park{display:grid;gap:12px;margin:12px auto;max-width:550px}.park button{min-height:48px;white-space:normal;overflow-wrap:anywhere}.park .lane{display:flex;align-items:center;justify-content:flex-start;gap:15px;border-radius:18px;text-align:left;background:#f4f7fc;padding:13px}.lane strong{border-radius:14px;background:#fff;padding:10px;min-width:72px;text-align:center}.park .lane:hover,.park .lane:focus{background:#e0f1ff}.park .tray{display:flex;flex-wrap:wrap;gap:8px;min-height:68px;padding:10px;background:#eff5ff;border-radius:15px}.park .tiles{display:flex;gap:8px;flex-wrap:wrap}.park .tiles button{flex:auto;font-size:17px}.park .pic button{font-size:34px}.park h2{line-height:1.5}.park .result{padding:14px;border-radius:14px;background:#e6f7ee;color:#126048}
 </style>
+<style>
+#dialog:has(.park){width:min(96vw,540px);max-height:94dvh;border-radius:26px;background:#fffcf4;color:#26395a}
+.park{--ink:#273759;gap:15px;padding-bottom:6px}
+.park button:not(.sound){border:2px solid #d8e1ef;border-radius:17px;background:white;box-shadow:0 4px #d8e1ef;color:var(--ink);font-weight:800;transition:transform .14s}
+.park button:not(:disabled):active{transform:translateY(4px);box-shadow:none}
+.park button.primary{background:#6355d9;color:white;border-color:#6355d9;box-shadow:0 5px #4438aa;width:100%}
+.park progress{width:100%;height:14px;accent-color:#19b890;border-radius:15px;overflow:hidden}
+.park progress::-webkit-progress-value{background:#24c9a0;border-radius:20px}
+.map{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;background:linear-gradient(#9ce1ff,#fff7d7 44%,#ade6ac 45%,#74d3af);padding:14px 0 22px}
+.map>.land{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.map .lane{width:62%;height:62px;margin:0 0 20px 6%;padding:4px 9px;gap:8px;background:white;border:3px solid white;box-shadow:0 5px var(--shade)!important;font-size:15px;white-space:nowrap}
+.map .lane:nth-of-type(even){margin-left:32%}
+.map .lane:last-child{margin-bottom:0}
+.map .lane strong{background:var(--tone);color:white;font-size:16px;padding:9px 4px;min-width:54px;text-shadow:0 1px 2px #0004}
+.map .lane:hover{transform:rotate(-2deg) scale(1.03)}
+.map .lane span{font-size:11px;display:block;color:#996121;letter-spacing:1px}
+.map .lane em{border:0;padding:0;position:absolute;left:73%;font:34px system-ui;filter:drop-shadow(0 4px #20475320);animation:bob 3s infinite ease-in-out}
+.map .lane:nth-of-type(even) em{left:10%}
+.map .lane{transform:none;position:static}.map .lane:active{transform:none!important}
+.map .lane:hover{transform:none;background:#fff9df}
+.guide{display:flex;align-items:center;gap:10px}
+.guide h2,.guide b{position:relative;flex:1;background:#fff;border:2px solid #e4dfd5;border-radius:19px;padding:14px;margin:0;font-size:18px;box-shadow:0 3px #e4dfd5}
+.cat{width:86px;flex:none;animation:bob 3s ease-in-out infinite;overflow:visible}
+.cat .eyes{transform-origin:50% 55%;animation:blink 4s infinite}
+.park .tiles{display:grid;grid-template-columns:1fr;gap:12px}
+.park .tray+.tiles,.park .pic{display:flex;margin-top:14px}
+.park .pic button{min-height:95px;font-size:38px;background:#fff}
+.park .tray{margin-top:10px;border:2px dashed #afc5ec}
+.park .tray button,.park .tiles button.hot{background:#dcf4ff;border-color:#59bafa;box-shadow:0 4px #59bafa;color:#146493;animation:pop .28s}
+.park .tiles button.yes{background:#d2f7cd;border-color:#59bc64;box-shadow:0 4px #59bc64;color:#165632;opacity:1}
+.park .tiles button.no{background:#ffe0dd;border-color:#ff897c;box-shadow:0 4px #ff897c;opacity:1}
+.park .result,.park .win,.park .cheer .cat{animation:pop .45s ease-out}
+.park .oops .cat{animation:wob .4s}
+.park .win{text-align:center;padding:20px;background:#fff0bb;border-radius:22px}
+.win .cat{width:126px}
+@keyframes bob{50%{transform:translateY(-4px) rotate(3deg)}}
+@keyframes blink{0%,44%,50%,100%{transform:scaleY(1)}47%{transform:scaleY(.05)}}
+@keyframes pop{0%{transform:scale(.77)}60%{transform:scale(1.07)}}
+@keyframes wob{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@media(max-width:390px){.map .lane{width:66%;margin-left:3%;font-size:14px}.map .lane strong{min-width:48px;font-size:14px}.cat{width:65px}}
+@media(prefers-reduced-motion:reduce){.park *{animation:none!important;transition:none!important}}
+</style>
+<script>
+const kitten=`<svg class="cat" viewBox="0 0 110 104" aria-hidden="true">
+<ellipse cx="55" cy="98" rx="38" ry="5" fill="#27375918"/>
+<g stroke="#593449" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#ffa74a" d="M30 67Q12 96 41 96H72Q99 94 78 66"/>
+<path fill="#ff7467" d="M26 66Q55 80 85 65L81 80L62 81L72 97L56 94L50 81L27 78Z"/>
+<path fill="#ffb24f" d="M13 37Q9 4 19 6L39 20Q55 15 70 20L91 6Q101 5 97 38C118 89 -8 89 13 37Z"/>
+<path fill="#ff8279" stroke="none" d="M19 32L18 14L32 23ZM79 23L91 14L90 32Z"/>
+<path fill="#fff5da" stroke="none" d="M14 51Q34 55 45 45Q55 37 65 45Q75 55 96 51C89 80 21 80 14 51"/>
+<path stroke="#de742e" d="M47 23l2 6m6-7v8m8-7-2 6"/>
+<g class="eyes" fill="#39293a"><ellipse cx="34" cy="43" rx="3.5" ry="5"/><ellipse cx="76" cy="43" rx="3.5" ry="5"/></g>
+<path d="M47 52Q50 59 55 52Q60 59 63 52M53 48h4" fill="none"/>
+<path stroke="#ff9288" stroke-width="6" d="M26 54h5M79 54h5"/>
+<path fill="#fff4dd" d="M31 82Q15 68 10 79Q5 90 24 94M81 84Q91 62 101 71Q109 82 91 92"/>
+</g></svg>`
+const hills=`<svg class="land" viewBox="0 0 320 430" preserveAspectRatio="none"><circle cx="270" cy="35" r="23" fill="#ffda67"/><path fill="white" d="M0 48Q20 19 40 36Q60 28 73 48M189 83Q210 45 231 69Q264 52 281 83"/>
+<path d="M0 180L87 79L184 186L253 114L320 172V330H0" fill="#82bfcc"/><path fill="#fff" d="M52 120L87 79L128 125L99 116L85 129L74 113"/>
+<path fill="#a2de86" d="M0 173Q60 123 176 184T320 169V430H0"/>
+<path fill="#71cfa5" d="M0 276Q60 333 175 260T320 250V430H0"/>
+<path d="M110 47C380 105 -52 172 112 218S380 298 113 379L74 440" fill="none" stroke="#fff3bd" stroke-width="17"/><path d="M110 47C380 105 -52 172 112 218S380 298 113 379L74 440" fill="none" stroke="#edb771" stroke-dasharray="5 9" stroke-width="3"/>
+<g fill="#fff7ac"><circle cx="36" cy="240" r="5"/><circle cx="45" cy="246" r="3"/><circle cx="294" cy="346" r="6"/><circle cx="278" cy="350" r="3"/></g></svg>`
+</script>
 <script>
 const arcade=(()=>{
 const rooms=['五十音 · 假名配对','N5 · 寿司小店','N4 · 出发前夜','N3 · 天气播报','N2 · 交通快讯']
@@ -224,7 +288,13 @@ const sets=[
 let level,qs,i,stars,chosen,tiles,done
 const b=(t,f,c='',d=false)=>btn(t,'arcade.'+f,c,d)
 function show(h){modal('日语游乐场','<div class="park">'+h+'</div>')}
-function menu(){show('<small>课外娱乐　·　每局 5 题　·　自由选关</small>'+rooms.map((r,n)=>b('<strong>'+r.split(' · ')[0]+'</strong>'+['🍃','🍣','🎒','🌤️','🚉'][n]+' '+r.split(' · ')[1]+'　→','start('+n+')','lane')).join('')+'<small>难度为参考，不计入课程进度。</small>')}
+let selected=-1
+function menu(){
+let colors=['#138e79','#ec635e','#427ed4','#8c59cd','#c45589']
+show('<div class="guide">'+kitten+'<b>和小橘去旅行！<small style="display:block">任选一站 · 每局 5 题</small></b></div><div class="map">'+hills+rooms.map((r,n)=>{
+let best=0;try{best=Number(localStorage.getItem('parkBest'+n))||0}catch{}
+return b('<strong style="--tone:'+colors[n]+'">'+r.split(' · ')[0]+'</strong><div>'+r.split(' · ')[1]+'<span>'+'★'.repeat(best)+'☆'.repeat(5-best)+'</span></div><em>'+['🌱','🍣','🎒','🌤️','🚉'][n]+'</em>','start('+n+')','lane').replace('class="lane"','class="lane" style="--shade:'+colors[n]+'"')}).join('')+'</div><small>星星记在本机，和正课进度分开。</small>')
+}
 function start(n){
  level=n;i=stars=0
  if(!n)qs=kanaQuestions(0).slice(0,5)
@@ -241,27 +311,29 @@ function start(n){
  draw()
 }
 function draw(){
- done=false;chosen=[]
- if(i===5)return show('<h2>本局收集了 '+stars+' 颗星</h2><div style="color:#bf7400;font-size:30px">'+'★'.repeat(stars)+'☆'.repeat(5-stars)+'</div>'+b('再玩一局','start('+level+')','primary')+b('换个难度','menu()')+btn('回到首页','closeBox()'))
+ selected=-1;done=false;chosen=[]
+ if(i===5){try{let id='parkBest'+level;localStorage.setItem(id,Math.max(stars,Number(localStorage.getItem(id))||0))}catch{}return show('<div class="win">'+kitten+'<h2>本局收集了 '+stars+' 颗星</h2><div style="color:#bf7400;font-size:30px">'+'★'.repeat(stars)+'☆'.repeat(5-stars)+'</div></div>'+b('再玩一局','start('+level+')','primary')+b('换个难度','menu()')+btn('回到首页','closeBox()'))}
  let q=qs[i]
  if(q.parts){tiles=mix(q.parts);if(tiles.join('')===q.right)tiles.reverse()}
- show('<div class="head"><b>'+rooms[level]+'</b>'+b('换关','menu()','soft')+'</div><progress max="5" value="'+(i+1)+'"></progress><small>第 '+(i+1)+' / 5 题　　★ '+stars+'</small><h2>'+q.text+'</h2>'+(q.audio?sound(q.audio):'')+'<div id="picks"></div><div role="status" id="prize"></div>')
+ show('<div class="head"><b>'+rooms[level]+'</b>'+b('换关','menu()','soft')+'</div><progress max="5" value="'+(i+1)+'"></progress><small>第 '+(i+1)+' / 5 题　　★ '+stars+'</small><div class="guide">'+kitten+'<h2>'+q.text+'</h2></div>'+(q.audio?sound(q.audio):'')+'<div id="picks"></div><div role="status" id="prize"></div>')
  paint()
 }
 function paint(){
  let q=qs[i]
- $('picks').innerHTML=q.parts?'<small>按顺序点词块，点上方词块可撤回</small><div class="tray">'+chosen.map((k,j)=>b(tiles[k],'undo('+j+')','soft')).join('')+'</div><div class="tiles">'+tiles.map((t,k)=>b(t,'pick('+k+')','',chosen.includes(k))).join('')+'</div><br>'+b('确认顺序','check()','primary',chosen.length!==tiles.length):'<div class="tiles '+(q.pic?'pic':'')+'">'+q.choices.map((t,k)=>b(t,'check('+k+')')).join('')+'</div>'
+ $('picks').innerHTML=q.parts?'<small>按顺序点词块，点上方词块可撤回</small><div class="tray">'+chosen.map((k,j)=>b(tiles[k],'undo('+j+')','soft')).join('')+'</div><div class="tiles">'+tiles.map((t,k)=>b(t,'pick('+k+')','',chosen.includes(k))).join('')+'</div><br>'+b('确认顺序','check()','primary',chosen.length!==tiles.length):'<div class="tiles '+(q.pic?'pic':'')+'">'+q.choices.map((t,k)=>b(t,'select('+k+')',k===selected?'hot':'')).join('')+'</div><br>'+b('确认答案','check('+selected+')','primary',selected<0)
 }
 function check(k){
  if(done)return
  done=true
  let q=qs[i],ok=(q.parts?chosen.map(j=>tiles[j]).join(''):q.choices[k])===q.right
  if(ok)stars++
+ document.querySelector('.guide').classList.add(ok?'cheer':'oops')
+ if(!q.parts)document.querySelectorAll('#picks .tiles button').forEach((el,n)=>{if(q.choices[n]===q.right)el.className='yes';else if(n===k)el.className='no'})
  for(let el of $('picks').querySelectorAll('button'))el.disabled=true
  $('prize').innerHTML='<div class="result" style="'+(ok?'':'background:#fff3df;color:#894700')+'">'+(ok?'★ 答对了':'差一点')+'<br>'+q.why+'</div><br>'+b(i===4?'收星星':'继续 →','next()','primary')
  $('prize').scrollIntoView({block:'nearest'})
 }
-return {menu,start,check,pick(k){chosen.push(k);paint()},undo(k){chosen.splice(k,1);paint()},next(){i++;draw()}}
+return {menu,start,check,select(k){selected=k;paint()},pick(k){chosen.push(k);paint()},undo(k){chosen.splice(k,1);paint()},next(){i++;draw()}}
 })()
 </script>
 </body></html>
