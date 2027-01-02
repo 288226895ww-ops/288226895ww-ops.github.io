@@ -45,7 +45,7 @@ async function play(list,repeat=1,rate=.95){
  }
 }
 function tick(){let d=day(),s=S.seconds[d]||0;$('clock').textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});$('time').textContent=(timer?'Ⅱ ':'▷ ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if($('meter'))$('meter').value=s/60}
-setInterval(()=>{if(timer&&!document.hidden){S.seconds[day()]=(S.seconds[day()]||0)+1;if(S.seconds[day()]%10===0)save()}tick()},1000)
+setInterval(()=>{if(timer&&!document.hidden&&!document.querySelector("dialog[open] .park")){S.seconds[day()]=(S.seconds[day()]||0)+1;if(S.seconds[day()]%10===0)save()}tick()},1000)
 window.addEventListener('pagehide',save)
 function page(i=0){
  stop();view=i;$('nav').innerHTML=labels.map((x,j)=>btn(icon(j)+x,'page('+j+')',i===j?'active':'')).join('')
@@ -64,7 +64,7 @@ function home(){
  ${steps.map((x,k)=>{let id=i*7+k;return btn('<span class="tile t'+k+'">'+icon([0,4,8,9,10,11,5][k])+'</span><div><strong>'+x+'</strong><small>'+['10 个词语 · 点按发音',l[2],'短句理解','听音选义','跟读与复述',l[6],'5 道基础题'][k]+'</small></div>'+(id<S.p?icon(7):id===S.p?'进入':'未解锁'),'lesson('+id+')','task',id>S.p)}).join('')}</article>
  <article><h2>课程进度</h2>${catalog(Math.max(0,i-1),i+4)}</article></div>
  <aside><article><h2>五十音图</h2><p>从あ行开始，听读平假名和片假名。已掌握可直接上课。</p>${btn(icon(6)+' 进入五十音','page(1)','soft')}</article>
- <article><h2>学习目标　<span id="mins">${g}</span> 分钟</h2><input aria-label="学习时长" id="slider" type="range" min="15" max="120" step="5" value="${g}" oninput="goal(this.value)"><progress id="meter" max="${g}" value="0"></progress><div class="head">${btn('计时 / 暂停','timer=!timer;tick()')}<button class="soft" id="plus" onclick="goal(+$(\x27slider\x27).value+15)" ${g>=120?'disabled':''}>+15 分钟</button></div><small>目标可随时调整，完成任务后再推进。</small></article>
+ <article><h2>日语游乐场</h2><p>课间来一局，收集五颗星。</p>${btn('自由选关　→','arcade.menu()','soft')}</article><article><h2>学习目标　<span id="mins">${g}</span> 分钟</h2><input aria-label="学习时长" id="slider" type="range" min="15" max="120" step="5" value="${g}" oninput="goal(this.value)"><progress id="meter" max="${g}" value="0"></progress><div class="head">${btn('计时 / 暂停','timer=!timer;tick()')}<button class="soft" id="plus" onclick="goal(+$(\x27slider\x27).value+15)" ${g>=120?'disabled':''}>+15 分钟</button></div><small>目标可随时调整，完成任务后再推进。</small></article>
  ${summaryCard()}<article><h2>复习中心</h2>${btn(due().length+' 个词待复习　→','page(2)','soft')}</article></aside></div>`
 }
 function catalog(start=0,to=L.length){return L.slice(start,to).map((l,k)=>{let i=k+start;return btn('<div>'+title(i)+'</div><small>'+l[0]+' · '+(i*7+7<=S.p?'回顾':i*7<=S.p?'继续':'未解锁')+'</small>','lesson('+Math.min(i*7+6,S.p<i*7+7?S.p:i*7)+')','task',i*7>S.p)}).join('')}
@@ -209,4 +209,59 @@ function grammarCheck(i){
  let old=L.slice(10,i).flatMap(a=>a[5]).filter(x=>x[0].startsWith(noun+'を')).map(x=>x[0])
  return question('“'+e[1]+'”怎么说？',e[0],old.length?old:l[5].map(x=>x[0]),e[0]+'　'+l[3])
 }
-</script></body></html>
+</script><style>
+.park{display:grid;gap:12px;margin:12px auto;max-width:550px}.park button{min-height:48px;white-space:normal;overflow-wrap:anywhere}.park .lane{display:flex;align-items:center;justify-content:flex-start;gap:15px;border-radius:18px;text-align:left;background:#f4f7fc;padding:13px}.lane strong{border-radius:14px;background:#fff;padding:10px;min-width:72px;text-align:center}.park .lane:hover,.park .lane:focus{background:#e0f1ff}.park .tray{display:flex;flex-wrap:wrap;gap:8px;min-height:68px;padding:10px;background:#eff5ff;border-radius:15px}.park .tiles{display:flex;gap:8px;flex-wrap:wrap}.park .tiles button{flex:auto;font-size:17px}.park .pic button{font-size:34px}.park h2{line-height:1.5}.park .result{padding:14px;border-radius:14px;background:#e6f7ee;color:#126048}
+</style>
+<script>
+const arcade=(()=>{
+const rooms=['五十音 · 假名配对','N5 · 寿司小店','N4 · 出发前夜','N3 · 天气播报','N2 · 交通快讯']
+const sets=[
+['お茶 おちゃ 茶 🍵','寿司 すし 寿司 🍣','水 みず 水 💧','ご飯 ごはん 米饭 🍚','卵 たまご 鸡蛋 🥚','パン ぱん 面包 🍞'],
+['切符 きっぷ 车票 🎫','傘 かさ 雨伞 ☂️','地図 ちず 地图 🗺️','時計 とけい 手表 ⌚','鍵 かぎ 钥匙 🔑','カメラ かめら 相机 📷'],
+['雨 あめ 雨 🌧️','雪 ゆき 雪 🌨️','雷 かみなり 雷 ⚡','台風 たいふう 台风 🌀','霧 きり 雾 🌫️','強風 きょうふう 强风 🌬️'],
+['飛行機 ひこうき 飞机 ✈️','電車 でんしゃ 电车 🚃','バス ばす 公交车 🚌','船 ふね 船 🚢','新幹線 しんかんせん 新干线 🚅','タクシー たくしー 出租车 🚕']
+].map(a=>a.map(s=>s.split(' ')))
+let level,qs,i,stars,chosen,tiles,done
+const b=(t,f,c='',d=false)=>btn(t,'arcade.'+f,c,d)
+function show(h){modal('日语游乐场','<div class="park">'+h+'</div>')}
+function menu(){show('<small>课外娱乐　·　每局 5 题　·　自由选关</small>'+rooms.map((r,n)=>b('<strong>'+r.split(' · ')[0]+'</strong>'+['🍃','🍣','🎒','🌤️','🚉'][n]+' '+r.split(' · ')[1]+'　→','start('+n+')','lane')).join('')+'<small>难度为参考，不计入课程进度。</small>')}
+function start(n){
+ level=n;i=stars=0
+ if(!n)qs=kanaQuestions(0).slice(0,5)
+ else{
+ const pool=mix(sets[n-1]).slice(0,3),[a,c,d]=pool
+ function phrase(w){
+ let [j,y,z]=w
+ return [null,['请给我'+z,[j,'を','ください'],'～をください 用来礼貌地索要物品。'],['提前备好'+z,[j,'を','用意して','おきます'],'～ておく 表示提前做好准备。'],['据说明天有'+z,['明日は',j,'だ','そうです'],'名词＋だそうです 表示转述消息。'],[z+'有可能晚点',[j,'が','遅れる','おそれが','あります'],'～おそれがある 表示有发生不利情况的可能。']][n]
+ }
+ function sort(w){let [text,parts,why]=phrase(w);return {text,parts,right:parts.join(''),why:parts.join('')+'。 '+why}}
+ let last=phrase(d)
+ qs=[question('哪一个是「'+a[2]+'」？',a[0],pool.map(w=>w[0]),a.slice(0,3).join(' · ')),{...question(c[0]+'（'+c[1]+'）选哪张图？',c[3],pool.map(w=>w[3]),c[3]+' '+c[2]),pic:true},sort(a),sort(c),question(['','轮到你点餐','提醒同伴做准备','转述天气预报','发布延误提醒'][n]+' · '+last[0],last[1].join(''),pool.map(w=>phrase(w)[1].join('')),last[1].join('')+'。 '+last[2])]
+ }
+ draw()
+}
+function draw(){
+ done=false;chosen=[]
+ if(i===5)return show('<h2>本局收集了 '+stars+' 颗星</h2><div style="color:#bf7400;font-size:30px">'+'★'.repeat(stars)+'☆'.repeat(5-stars)+'</div>'+b('再玩一局','start('+level+')','primary')+b('换个难度','menu()')+btn('回到首页','closeBox()'))
+ let q=qs[i]
+ if(q.parts){tiles=mix(q.parts);if(tiles.join('')===q.right)tiles.reverse()}
+ show('<div class="head"><b>'+rooms[level]+'</b>'+b('换关','menu()','soft')+'</div><progress max="5" value="'+(i+1)+'"></progress><small>第 '+(i+1)+' / 5 题　　★ '+stars+'</small><h2>'+q.text+'</h2>'+(q.audio?sound(q.audio):'')+'<div id="picks"></div><div role="status" id="prize"></div>')
+ paint()
+}
+function paint(){
+ let q=qs[i]
+ $('picks').innerHTML=q.parts?'<small>按顺序点词块，点上方词块可撤回</small><div class="tray">'+chosen.map((k,j)=>b(tiles[k],'undo('+j+')','soft')).join('')+'</div><div class="tiles">'+tiles.map((t,k)=>b(t,'pick('+k+')','',chosen.includes(k))).join('')+'</div><br>'+b('确认顺序','check()','primary',chosen.length!==tiles.length):'<div class="tiles '+(q.pic?'pic':'')+'">'+q.choices.map((t,k)=>b(t,'check('+k+')')).join('')+'</div>'
+}
+function check(k){
+ if(done)return
+ done=true
+ let q=qs[i],ok=(q.parts?chosen.map(j=>tiles[j]).join(''):q.choices[k])===q.right
+ if(ok)stars++
+ for(let el of $('picks').querySelectorAll('button'))el.disabled=true
+ $('prize').innerHTML='<div class="result" style="'+(ok?'':'background:#fff3df;color:#894700')+'">'+(ok?'★ 答对了':'差一点')+'<br>'+q.why+'</div><br>'+b(i===4?'收星星':'继续 →','next()','primary')
+ $('prize').scrollIntoView({block:'nearest'})
+}
+return {menu,start,check,pick(k){chosen.push(k);paint()},undo(k){chosen.splice(k,1);paint()},next(){i++;draw()}}
+})()
+</script>
+</body></html>
